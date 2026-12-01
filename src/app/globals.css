@@ -1,0 +1,354 @@
+/* =====================================================================
+   LP · Campanha de Natal "venda do veículo para quitação" · Grupo FLEX
+   O mundo do filme: noite índigo, varal com as 10 luzes do logo, tipografia
+   cinética, ícones em traço de luz e vidro fosco só onde algo flutua na noite.
+   Mobile-first (o tráfego vem do WhatsApp).
+
+   Port do protótipo estático (landing-page-natal/css) para Tailwind v4:
+   - SEM o preflight do Tailwind: o protótipo conta com os estilos padrão do navegador
+     (margens de <p>, <fieldset>, <figure>...); um reset mudaria a página.
+   - tokens (cores, fonte, curvas) em @theme → viram utilitários (text-txt-2, bg-noite-1...).
+   - layout e tipografia de cada seção ficam nos componentes, como utilitários.
+   - aqui ficam a base e os "widgets" (botão, sticker, barra, simulador, acordeão...), cujo
+     estado vem de variáveis CSS escritas pelas animações, de pseudo-elementos ou de uma
+     cascata que o protótipo usa de propósito. A ordem das regras foi mantida.
+   ===================================================================== */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme static {
+  --color-*: initial;
+  --font-*: initial;
+  --breakpoint-*: initial;
+  /* espaçamento em px (o protótipo é todo em px; em rem mudaria com a fonte padrão do navegador) */
+  --spacing: 4px;
+
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 960px;
+  --breakpoint-lg: 1100px;
+
+  /* marca (MIV Grupo FLEX) */
+  --color-indigo: #2C259F;
+  --color-green: #63CD71;
+  --color-coral: #F76645;
+  --color-amber: #F8AE23;
+  --color-lime: #BBCE44;
+  --color-white: #FFFFFF;
+  --color-ink: #16123F;
+
+  /* noite */
+  --color-noite-0: #07051F;
+  --color-noite-1: #0B0832;
+  --color-noite-2: #120D45;
+  --color-noite-3: #1A1560;
+  --color-txt: #FFFFFF;
+  --color-txt-2: rgba(232,230,255,.78);
+  --color-txt-3: rgba(232,230,255,.6);
+  --color-vidro: rgba(255,255,255,.065);
+  --color-vidro-2: rgba(255,255,255,.1);
+  --color-borda: rgba(255,255,255,.14);
+  --color-borda-2: rgba(255,255,255,.24);
+  --color-verde-claro: #8BE297;
+
+  --font-sans: 'Poppins','Poppins Fallback',system-ui,-apple-system,'Segoe UI',sans-serif;
+
+  --ease-out: cubic-bezier(.16,1,.3,1);
+  --ease-spring: cubic-bezier(.34,1.56,.64,1);
+}
+
+/* Poppins servida localmente (public/fonts), com o fallback métrico do protótipo */
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/poppins-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/poppins-ext-400.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/poppins-500.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/poppins-600.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/poppins-700.woff2) format('woff2')}
+@font-face{font-family:'Poppins';font-style:normal;font-weight:800;font-display:swap;src:url(/fonts/poppins-800.woff2) format('woff2')}
+@font-face{font-family:'Poppins Fallback';src:local('Arial');size-adjust:113.7%;ascent-override:92.3%;descent-override:30.8%;line-gap-override:8.8%}
+
+@layer base {
+  :root{
+    --gut:clamp(16px,4vw,56px);
+    --fs-body:clamp(16px,1.05vw,18px);
+    --fs-h1:clamp(36px,9.6vw,92px);
+    --fs-h2:clamp(34px,7.4vw,84px);
+    --fs-cena:clamp(32px,6.8vw,80px);
+    --sombra-noite:0 30px 80px -24px rgba(2,1,14,.7),0 2px 6px rgba(2,1,14,.35);
+    --sombra-botao:0 14px 30px -12px rgba(2,1,14,.75),0 2px 4px rgba(2,1,14,.35);
+    --topo:68px;
+  }
+  @media (min-width:960px){ :root{--topo:76px} }
+  @media (min-width:1100px){ :root{--fs-cena:clamp(56px,5.6vw,88px)} }
+
+  *,*::before,*::after{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{overflow-x:clip;-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--topo) + 12px);background:var(--color-noite-0);color-scheme:dark}
+  html.lenis,html.lenis body{height:auto}
+  .lenis.lenis-smooth{scroll-behavior:auto!important}
+  body{margin:0;font-family:var(--font-sans);font-size:var(--fs-body);line-height:1.55;color:var(--color-txt);background:transparent;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:clip;caret-color:var(--color-green)}
+  img,video,canvas,svg{display:block;max-width:100%}
+  a{color:inherit;text-underline-offset:.22em;text-decoration-thickness:1px}
+  b,strong{font-weight:700}
+  ::selection{background:var(--color-green);color:var(--color-ink)}
+  html{scrollbar-color:rgba(139,226,151,.5) var(--color-noite-0);scrollbar-width:thin}
+  ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-track{background:var(--color-noite-0)}::-webkit-scrollbar-thumb{background:rgba(139,226,151,.4);border-radius:10px;border:3px solid var(--color-noite-0)}
+  :focus-visible{outline:3px solid var(--color-verde-claro);outline-offset:3px;border-radius:10px}
+  h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.03em;line-height:1.04;text-wrap:balance}
+
+  /* céu: o fundo único da página; a cor do brilho muda com a cena (historia.ts ajusta --tom) */
+  .ceu{position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(120vmax 80vmax at 50% 115%,var(--tom,rgba(60,48,190,.6)),transparent 60%),
+      radial-gradient(80vmax 60vmax at 80% 105%,rgba(248,174,35,.16),transparent 60%),
+      radial-gradient(70vmax 55vmax at 12% -8%,rgba(248,174,35,.12),transparent 60%),
+      linear-gradient(180deg,#0A0726 0%,#140E4A 55%,#22186A 100%);
+    transition:background-color .8s}
+  /* grão de filme: a textura é gerada em canvas (efeitos/grao.ts) e entra por --grao */
+  body::after{content:"";position:fixed;inset:0;z-index:40;pointer-events:none;background-image:var(--grao,none);opacity:.07;mix-blend-mode:overlay}
+}
+
+@layer components {
+  /* ícones: um traço, mesma espessura. .tr = traço que se desenha (--d de 1 a 0) */
+  .ic{width:1em;height:1em;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+  .ic.tr{stroke-dasharray:1;stroke-dashoffset:var(--d,0)}
+  /* traços de luz: o ícone é a luz, sem moldura; o brilho vem do próprio traço */
+  .no{display:inline-grid;place-items:center;flex:none;color:var(--color-green);font-size:34px;line-height:1}
+  .no .ic{stroke-width:2.2;filter:drop-shadow(0 0 .12em rgba(99,205,113,.75)) drop-shadow(0 0 .4em rgba(99,205,113,.35))}
+  .no-mini{width:40px;height:40px;border-radius:13px;font-size:22px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1.5px var(--color-borda)}
+  .no-mini .ic{stroke-width:2.6;filter:none}
+
+  /* palavras cinéticas: cada palavra sobe de dentro de uma máscara (as palavras vêm do <Kin>) */
+  .kin .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .14em;margin:0 -.02em -.14em}
+  .kin .w>span{display:inline-block;will-change:transform}
+  .marca-texto{background:linear-gradient(var(--color-green),var(--color-green)) no-repeat 0 58%/var(--mt,100%) .86em;padding:0 .1em;margin:0 -.04em;border-radius:.1em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .marca-texto,.marca-texto .w>span{background-clip:padding-box}
+  .marca-texto .w>span{color:transparent;background:linear-gradient(90deg,var(--color-ink) var(--mt,100%),#fff var(--mt,100%));-webkit-background-clip:text;background-clip:text}
+  .pilula{display:inline-block;padding:.32em .9em;border-radius:999px;background:var(--color-amber);color:var(--color-ink);font-weight:700;font-size:15px;line-height:1.2;white-space:nowrap}
+  .pilula-ambar{font-size:.72em;padding:.12em .55em;vertical-align:.08em}
+
+  /* botões */
+  .botao{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;
+    background:var(--color-green);color:var(--color-ink);font:700 16px/1 var(--font-sans);text-decoration:none;letter-spacing:-.005em;
+    box-shadow:var(--sombra-botao),inset 0 1.5px 0 rgba(255,255,255,.35);transition:transform .35s var(--ease-out),box-shadow .35s var(--ease-out),background-color .2s}
+  .botao:hover{transform:translateY(-2px);background:#74D881;box-shadow:0 20px 40px -14px rgba(2,1,14,.85),0 3px 6px rgba(2,1,14,.35),inset 0 1.5px 0 rgba(255,255,255,.4)}
+  .botao:active{transform:translateY(0) scale(.98)}
+  .botao .ic{font-size:1.2em;stroke-width:3}
+  .botao-grande{min-height:64px;padding:0 28px;font-size:18px;white-space:nowrap}
+  .botao-sm{min-height:40px;padding:0 18px;font-size:15px}
+  .botao-fantasma{background:transparent;color:var(--color-txt);box-shadow:inset 0 0 0 1.5px var(--color-borda-2)}
+  .botao-fantasma:hover{background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5)}
+  .botao[aria-disabled="true"]{opacity:.4;pointer-events:none;box-shadow:none}
+
+  /* botão de som do filme */
+  .som{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:0;cursor:pointer;
+    color:#fff;font:600 14px var(--font-sans);background:rgba(7,5,31,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22);transition:background-color .25s}
+  .som:hover{background:rgba(7,5,31,.75)}
+  .som .ic{font-size:20px;color:var(--color-green)}
+  .som span{white-space:nowrap}
+  @media (max-width:420px){.som{left:8px;bottom:8px;min-height:36px;padding:0 11px 0 9px;font-size:12.5px;gap:5px}.som .ic{font-size:16px}.som .longo{display:none}}
+  .som[aria-pressed="true"]{background:var(--color-green);color:var(--color-ink)} .som[aria-pressed="true"] .ic{color:var(--color-ink)}
+
+  /* varal de luzes (canvas) */
+  .varal{position:absolute;left:0;top:0;width:100%;height:300px;pointer-events:none;z-index:-1}
+
+  /* 2 · primeiro / depois: o fio que se desenha com a rolagem */
+  .fio-linha path{fill:none;stroke:var(--color-green);stroke-width:3;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:var(--fio,0);vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 6px rgba(99,205,113,.7))}
+
+  /* 3 · a barra do dinheiro (também no resultado do simulador) */
+  .barra{position:relative;margin-top:48px;max-width:980px}
+  .barra-rot{display:block;margin-bottom:14px;font-size:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--color-txt-3)}
+  .trilho{position:relative;height:clamp(64px,9vw,104px);border-radius:999px;overflow:hidden;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1.5px var(--color-borda)}
+  .seg-banco{position:absolute;left:0;top:0;bottom:0;width:calc(var(--banco,1) * var(--pb,.62) * 100%);background:linear-gradient(90deg,#2C259F,#6E66F5)}
+  .seg-voce{position:absolute;top:0;bottom:0;left:calc(var(--pb,.62) * 100%);width:calc(var(--voce,1) * (1 - var(--pb,.62)) * 100%);background:linear-gradient(90deg,var(--color-green),var(--color-lime))}
+  .brilho{position:absolute;top:0;bottom:0;width:30%;left:calc(var(--br,-.4) * 100%);background:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);transform:skewX(-18deg)}
+  .barra-leg{display:flex;justify-content:space-between;gap:12px;margin-top:16px;font-size:clamp(14px,1.6vw,18px);font-weight:600}
+  .barra-leg span{display:inline-flex;align-items:center;gap:8px}
+  .leg-banco{color:#B4AFFF;opacity:var(--banco,1)} .leg-banco b{font-weight:800}
+  .leg-voce{color:var(--color-green);opacity:var(--voce,1);text-align:right}
+  .barra-leg .ic{font-size:1.4em}
+  .barra-nota{display:block;margin-top:18px;font-size:13px;color:var(--color-txt-3)}
+  .faiscas{position:absolute;left:-40px;top:-70px;width:calc(100% + 80px);height:calc(100% + 140px);max-width:none;pointer-events:none;z-index:2}
+
+  /* 5 · contrato encerrado: "parcela" riscada */
+  .riscado{position:relative;display:inline-block}
+  .riscado::after{content:"";position:absolute;left:-4px;right:-2px;top:54%;height:.12em;border-radius:.06em;background:var(--color-coral);transform:scaleX(var(--r,1));transform-origin:left}
+
+  /* 6 · simulador */
+  .sim{max-width:1180px;margin:40px auto 0;display:grid;gap:18px}
+  .sim-bloco{margin:0;padding:24px 20px;border:0;border-radius:28px;background:var(--color-vidro);box-shadow:inset 0 0 0 1.5px var(--color-borda),var(--sombra-noite);
+    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);display:grid;gap:16px;min-width:0}
+  .sim-bloco legend{float:left;width:100%;display:flex;align-items:center;gap:12px;margin:0 0 4px;padding:0;font-size:20px;font-weight:700;letter-spacing:-.02em}
+  .campo{display:grid;gap:8px;position:relative;min-width:0}
+  .campo label{font-size:14px;font-weight:600;color:var(--color-txt-2)}
+  .campo small{font-size:13px;line-height:1.45;color:var(--color-txt-3)}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .sim input[type=text],.sim input[type=tel],.sim input[type=email],.sim select{width:100%;min-height:56px;padding:0 16px;border-radius:16px;border:0;background:rgba(255,255,255,.06);color:#fff;font:500 17px var(--font-sans);
+    box-shadow:inset 0 0 0 1.5px var(--color-borda);transition:box-shadow .2s,background-color .2s;appearance:none;-webkit-appearance:none}
+  .sim select{background-image:linear-gradient(45deg,transparent 50%,var(--color-txt-2) 50%),linear-gradient(135deg,var(--color-txt-2) 50%,transparent 50%);background-position:calc(100% - 22px) 52%,calc(100% - 16px) 52%;background-size:6px 6px;background-repeat:no-repeat;padding-right:38px}
+  .sim select option{background:var(--color-noite-2);color:#fff}
+  .sim input::placeholder{color:rgba(232,230,255,.62)}
+  .sim input:hover,.sim select:hover{box-shadow:inset 0 0 0 1.5px var(--color-borda-2)}
+  .sim input:focus,.sim select:focus{outline:3px solid rgba(139,226,151,.35);outline-offset:2px;background:rgba(255,255,255,.09);box-shadow:inset 0 0 0 2px var(--color-green)}
+  .sim input:disabled,.sim select:disabled{opacity:.5;cursor:not-allowed}
+  .sim input[aria-invalid="true"]{box-shadow:inset 0 0 0 2px var(--color-coral)}
+  .combo ul{position:absolute;z-index:20;left:0;right:0;top:calc(100% + 6px);max-height:288px;overflow:auto;margin:0;padding:6px;list-style:none;border-radius:18px;
+    background:#15104A;box-shadow:inset 0 0 0 1.5px var(--color-borda-2),0 30px 60px -20px rgba(0,0,0,.8);overscroll-behavior:contain}
+  .combo li{padding:12px 14px;border-radius:12px;cursor:pointer;font-size:16px;line-height:1.3}
+  .combo li[aria-selected="true"],.combo li:hover{background:rgba(99,205,113,.16);color:#fff}
+  .combo li.vazio{cursor:default;color:var(--color-txt-3)} .combo li.vazio:hover{background:none}
+  .fipe{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 2px 2px;border-top:1px dashed rgba(139,226,151,.45)}
+  .fipe-rot{font-size:14px;color:var(--color-txt-2)}
+  .fipe b{color:var(--color-green);font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .fipe.carregando b{width:120px;height:24px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,.08),rgba(255,255,255,.18),rgba(255,255,255,.08));background-size:200% 100%;animation:shimmer 1.2s linear infinite;color:transparent}
+  @keyframes shimmer{to{background-position:-200% 0}}
+  .manual{display:grid;gap:12px}
+  .campo-erro,.campo .campo-erro{margin:0;font-size:13px;line-height:1.45;color:var(--color-coral)}
+  .sim .campo label.consentimento{display:grid;grid-template-columns:22px 1fr;align-items:start;gap:12px;cursor:pointer;font-size:14px;font-weight:500;line-height:1.45;color:var(--color-txt-2)}
+  .consentimento input{width:22px;height:22px;margin:0;accent-color:var(--color-green);cursor:pointer}
+  .consentimento input[aria-invalid="true"]{outline:2px solid var(--color-coral);outline-offset:2px}
+  /* simulador em etapas: um cartão com a etapa atual; o resultado ao lado (computador) ou no lugar (celular) */
+  .sim-etapas{margin:0;padding:18px 16px;border-radius:28px;background:var(--color-vidro);box-shadow:inset 0 0 0 1.5px var(--color-borda),var(--sombra-noite);
+    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);display:grid;gap:16px;min-width:0}
+  .sim-etapas .sim-bloco{padding:0;border-radius:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;gap:12px}
+  .sim-etapas .sim-bloco:focus{outline:none}
+  .sim-etapas .sim-bloco legend{margin:0;font-size:18px}
+  /* no celular o título do bloco repete o rótulo do indicador: some da tela, fica para leitores de tela */
+  @media (max-width:639px){.sim-etapas .sim-bloco legend{position:absolute;float:none;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+  .sim-etapas .no{width:36px;height:36px;font-size:20px;border-radius:12px}
+  .sim-etapas .campo{gap:6px}
+  .sim-etapas input[type=text],.sim-etapas input[type=tel],.sim-etapas input[type=email],.sim-etapas select{min-height:50px}
+  .sim-etapas .fipe{padding-top:12px}
+  .sim-passos{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:0;padding:0;list-style:none}
+  .sim-passos li{position:relative;min-width:0}
+  .sim-passos li+li::before{content:"";position:absolute;top:14px;right:calc(50% + 20px);width:calc(100% - 34px);height:1.5px;background:var(--color-borda-2)}
+  .sim-passos button{width:100%;display:grid;justify-items:center;gap:6px;padding:0;border:0;background:none;color:var(--color-txt-3);font:600 12px/1.2 var(--font-sans);text-align:center;cursor:default}
+  .passo-n{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--color-borda-2);font-size:13px;font-weight:700}
+  .sim-passos [aria-current=step]{color:#fff}
+  .sim-passos [aria-current=step] .passo-n{background:var(--color-green);color:var(--color-ink);box-shadow:none}
+  .sim-passos [data-feita]{color:var(--color-txt-2)}
+  .sim-passos [data-feita] .passo-n{color:var(--color-green);box-shadow:inset 0 0 0 1.5px var(--color-green)}
+  .sim-passos [data-feita]:not(:disabled){cursor:pointer}
+  .sim-passos [data-feita]:not(:disabled):hover{color:#fff}
+  .sim-passos button:focus-visible{outline:3px solid var(--color-verde-claro);outline-offset:3px;border-radius:10px}
+  .sim-nav{display:grid;grid-template-columns:auto 1fr;gap:10px}
+  .sim-nav .botao{min-height:54px}
+  .sim-nav .botao:only-child{grid-column:1/-1}
+  .sim-resumo{display:grid;gap:12px}
+  .sim-resumo-tit{margin:0;font-size:18px;font-weight:700;letter-spacing:-.02em;color:#fff}
+  .sim-resumo ul{display:grid;gap:6px;margin:0;padding:0;list-style:none;font-size:15px;color:var(--color-txt-2)}
+  .res-vazio div p{margin:0}
+  .sim-resultado:focus{outline:none}
+  .res-vazio .res-etapa{margin-top:6px;font-size:13px;color:var(--color-txt-3)}
+  /* celular: só um cartão por vez */
+  .sim[data-fase=etapas] .sim-resultado{display:none}
+  .sim[data-fase=resultado] .sim-etapas{display:none}
+  .duas-larga{grid-template-columns:1fr}
+  .manual-aviso{margin:0;font-size:14px;color:var(--color-amber)}
+  .alterna{display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:18px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1.5px var(--color-borda)}
+  .alterna label{position:relative;cursor:pointer}
+  .alterna input{position:absolute;opacity:0;inset:0;cursor:pointer}
+  .alterna span{display:grid;place-items:center;min-height:48px;padding:0 10px;border-radius:14px;font-size:15px;font-weight:600;text-align:center;color:var(--color-txt-2);transition:background-color .25s,color .25s}
+  .alterna input:checked+span{background:rgba(255,255,255,.12);color:#fff;box-shadow:inset 0 0 0 1.5px var(--color-borda-2)}
+  .alterna input:focus-visible+span{outline:3px solid var(--color-verde-claro);outline-offset:2px}
+
+  .sim-resultado{border-radius:28px;padding:28px 22px;background:linear-gradient(160deg,rgba(99,205,113,.12),rgba(255,255,255,.04) 45%);box-shadow:inset 0 0 0 1.5px rgba(99,205,113,.3),var(--sombra-noite);
+    -webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);display:grid;gap:20px;align-content:start}
+  .sim-resultado [data-res]>p{margin:0}
+  .sim-resultado [data-res]{display:grid;gap:10px}
+  .sim-resultado [hidden]{display:none}
+  .res-vazio{grid-template-columns:auto 1fr;align-items:center;column-gap:14px;color:var(--color-txt-2)}
+  .res-vazio .ic{font-size:36px;color:var(--color-txt-3)}
+  .res-rot{font-size:15px;font-weight:600;letter-spacing:.01em;color:var(--color-txt-2)}
+  .res-valores{display:grid;gap:4px;font-size:16px;color:var(--color-txt-2)}
+  .res-valores b{display:block;color:#fff;font-weight:800;letter-spacing:-.035em;font-variant-numeric:tabular-nums;line-height:1.05}
+  .res-valores .de b{font-size:clamp(40px,8vw,64px);color:var(--color-green)}
+  .res-valores .ate b{font-size:clamp(24px,4vw,32px)}
+  .barra-sim{margin-top:6px}
+  .barra-sim .trilho{height:44px}
+  .barra-sim .barra-leg{margin-top:10px;font-size:14px}
+  .res-aviso{font-size:13px!important;line-height:1.5;color:var(--color-txt-3)}
+  .res-neg .res-rot,.res-fim .res-rot,.res-qualif .res-rot{font-size:22px;font-weight:700;color:#fff;letter-spacing:-.02em;line-height:1.2}
+  .res-neg>p:not(.res-rot),.res-fim>p:not(.res-rot),.res-qualif>p:not(.res-rot){color:var(--color-txt-2)}
+  .res-acoes{display:grid;gap:10px}
+  .res-acoes .botao{width:100%}
+
+  /* 8 · dúvidas */
+  .acordeao details{border-bottom:1px solid rgba(255,255,255,.12)}
+  .acordeao summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;font-size:clamp(17px,2vw,21px);font-weight:600;letter-spacing:-.01em}
+  .acordeao summary::-webkit-details-marker{display:none}
+  .acordeao summary::after{content:"";flex:none;width:14px;height:14px;border-right:2.5px solid var(--color-green);border-bottom:2.5px solid var(--color-green);transform:translateY(-4px) rotate(45deg);transition:transform .35s var(--ease-out)}
+  .acordeao details[open] summary::after{transform:translateY(3px) rotate(225deg)}
+  .acordeao summary:hover{color:var(--color-verde-claro)}
+  .acordeao p{margin:0 0 24px;max-width:62ch;color:var(--color-txt-2)}
+  .revisao [data-revisar]{outline:2px dashed var(--color-amber);outline-offset:6px;border-radius:6px}
+  .revisao [data-revisar]::before{content:"a confirmar com Acordos";display:block;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--color-amber)}
+
+  /* rodapé: o varal se recolhe e vira o logo */
+  .varal-rodape{position:absolute;inset:-40% -30% 0;width:160%;height:140%;max-width:none;z-index:1}
+
+  /* ---------- telas maiores ---------- */
+  @media (min-width:640px){
+    .sim-bloco{padding:28px}
+    .duas-larga{grid-template-columns:1fr 1fr}
+    /* (sic) vale também para o .no-mini da legenda do simulador: mesma especificidade, vem depois */
+    .no{width:76px;height:76px;font-size:40px;border-radius:24px}
+  }
+  @media (min-width:960px){
+    .sim{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:start;column-gap:22px}
+    .sim-etapas{grid-column:1;padding:28px}
+    /* .sim na frente: a regra do laço (.sim-resultado{position:relative}, mais abaixo) não pode desfazer o sticky,
+       senão o top vira deslocamento e o cartão desce 100px */
+    .sim .sim-resultado{grid-column:2;grid-row:1;position:sticky;top:calc(var(--topo) + 24px);padding:36px}
+    /* computador: etapas e resultado lado a lado, sempre */
+    .sim[data-fase] .sim-resultado{display:grid}
+    .sim[data-fase=resultado] .sim-etapas{display:grid}
+    .res-ajustar{display:none}
+  }
+  @media (min-width:1100px){
+    /* (sic) vale também para a barra do simulador */
+    .barra{margin-top:0}
+  }
+
+  /* ---------- movimento reduzido: tudo visível, nada preso ---------- */
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+  }
+
+  /* =====================================================================
+     Stickers (Fluent Emoji 3D, MIT, com borda branca recortada).
+     O sticker é o ícone: entra com um "pop" (historia.ts) e flutua de leve (translate/rotate
+     individuais, que somam com o transform da entrada). Tamanho em --s, atraso em --atraso.
+     ===================================================================== */
+  .sticker{display:block;width:var(--s,96px);height:auto;max-width:none;flex:none;pointer-events:none;user-select:none;
+    animation:flutua 5.5s ease-in-out infinite;animation-delay:var(--atraso,0s)}
+  @keyframes flutua{50%{translate:0 -7px;rotate:2.5deg}}
+  /* o dinheiro */
+  .st-dinheiro{--s:110px;margin:0 0 6px -8px}
+  /* simulador: o resultado vira presente */
+  .sim-resultado{position:relative}
+  .st-laco{position:absolute;right:-14px;top:-34px;--s:116px;opacity:0;transform:scale(.4) rotate(-24deg);
+    transition:transform .75s cubic-bezier(.34,1.56,.64,1),opacity .25s;animation:none;z-index:3}
+  .sim-resultado.presente .st-laco{opacity:1;transform:none}
+  /* varais curtos que voltam no meio da história */
+  .varal-cena{height:170px;z-index:0}
+  .fecho>*:not(.varal){position:relative;z-index:1}
+  @media (min-width:960px){
+    .st-dinheiro{--s:130px;position:absolute;left:-8px;top:-150px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .sticker{animation:none}
+    .st-laco{transition:none}
+  }
+  /* dá para… */
+  .st-usos-estrela{position:absolute;right:0;top:-120px;--s:clamp(76px,8vw,110px);--atraso:-2s}
+  @media (prefers-reduced-motion:reduce){
+    /* os varais curtos ocupam o próprio espaço: nenhuma lâmpada passa atrás de um título */
+    .varal-cena{position:relative;display:block;height:150px;width:100%;margin:-40px 0 8px}
+    .st-usos-estrela{top:-60px}
+  }
+  @media (prefers-reduced-motion:reduce) and (min-width:960px){
+    /* sem animação no desktop: a estrela do "Dá para" e o saco de dinheiro ganham lugar próprio, longe do texto e do varal */
+    .st-usos-estrela{top:-150px;right:auto;left:280px}
+    .st-dinheiro{position:relative;left:auto;top:auto;margin:0 0 12px;grid-column:1/-1}
+  }
+}
